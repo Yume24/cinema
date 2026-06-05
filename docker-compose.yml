@@ -1,0 +1,16 @@
+# POC showcase: `docker compose up --build` then open http://localhost:3000
+services:
+  backend:
+    build: ./cinema-backend
+    ports:
+      - "8080:8080"
+    environment:
+      # Hold seats for 2 minutes (configurable timer, WF-3).
+      CINEMA_RESERVATION_HOLD_SECONDS: "120"
+
+  frontend:
+    build: ./cinema-frontend/cinema-frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
