@@ -124,6 +124,11 @@ public class BookingService {
             }
         }
         orderRepo.saveAll(touched);
+        // Flush the orphan-removal DELETEs now: when releaseExpired runs lazily
+        // inside blockSeats, the freed seat is about to be re-inserted in the same
+        // transaction. Without this flush Hibernate would order that INSERT before
+        // the DELETE and trip the unique (showing, seat) constraint — a spurious 409.
+        orderRepo.flush();
         return expired.size();
     }
 }
